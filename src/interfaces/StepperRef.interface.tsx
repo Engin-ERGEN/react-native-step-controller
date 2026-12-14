@@ -1,3 +1,3 @@
 export interface StepperRef {
-  goToStep?: (stepNumber: number) => void;
+  goToStep: (stepNumber: number) => void;
 }

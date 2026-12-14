@@ -1,83 +1,105 @@
-import { Dimensions, Pressable, StyleSheet, Text } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  Animated,
+  useWindowDimensions,
+} from 'react-native';
+import { useEffect, useRef } from 'react';
 import {
   defaultCircleOptions,
+  type CircleOptionsProps,
+  type ColorProps,
   type StepHeaderItemProps,
 } from '../interfaces/StepHeaderItem.interface';
 import style from '../utils/style';
 import type { SizeOptions } from '../interfaces/SizeOptions.interface';
 
-import { forwardRef, useImperativeHandle } from 'react';
-import Animated, {
-  interpolateColor,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+const mergeColor = (
+  base?: ColorProps,
+  override?: ColorProps
+): ColorProps | undefined => {
+  if (!base && !override) return undefined;
+  return { ...base, ...override };
+};
 
-const { width } = Dimensions.get('window');
-const dividerMiniumWidth = width * 0.07;
-const dividerMaximumWidth = width * 0.07;
+const mergeCircleOptions = (
+  override?: CircleOptionsProps
+): CircleOptionsProps => ({
+  textColor: mergeColor(defaultCircleOptions.textColor, override?.textColor),
+  backgroundColor: mergeColor(
+    defaultCircleOptions.backgroundColor,
+    override?.backgroundColor
+  ),
+  borderColor: mergeColor(
+    defaultCircleOptions.borderColor,
+    override?.borderColor
+  ),
+});
 
-const StepHeaderItem = (
-  {
-    number,
-    isActive = false,
-    isLast = false,
-    changeActiveStep = null,
-    containerStyle = null,
+const StepHeaderItem = ({
+  number,
+  isActive = false,
+  isLast = false,
+  changeActiveStep = null,
+  containerStyle = null,
+  dividerColor = '#DBDBDB',
+  dividerSize,
+  attachedDivider = true,
+  stepHeaderItemTextStyle = null,
+  circleOptions,
+  transformActiveCircle = false,
+  completed = false,
+  completedColor = '#05B200',
+  animated = false,
+}: StepHeaderItemProps) => {
+  const { width } = useWindowDimensions();
+  const dividerMinimumWidth = width * 0.07;
+  const dividerMaximumWidth = width * 0.2;
+  const resolvedDividerSize = dividerSize ?? dividerMinimumWidth;
 
-    dividerColor = '#DBDBDB',
-    dividerSize = dividerMiniumWidth,
-    attachedDivider = true,
-    stepHeaderItemTextStyle = null,
-
-    circleOptions,
-    transformActiveCircle = false,
-    completed = false,
-    completedColor = '#05B200',
-    animated = false,
-  }: StepHeaderItemProps,
-  ref?: React.Ref<any>
-) => {
-  const borderColorValue = useSharedValue(0);
-
-  circleOptions = {
-    ...defaultCircleOptions,
-    ...circleOptions,
-  };
+  const borderColorValue = useRef(new Animated.Value(0)).current;
+  const resolvedCircleOptions = mergeCircleOptions(circleOptions);
 
   const startColor = isActive
-    ? circleOptions.backgroundColor?.activeColor
-    : circleOptions.backgroundColor?.inactiveColor;
+    ? resolvedCircleOptions.backgroundColor?.activeColor
+    : resolvedCircleOptions.backgroundColor?.inactiveColor;
 
-  const animateColor = () => {
-    borderColorValue.set(0);
-    borderColorValue.value = withTiming(1, {
-      duration: 500,
+  useEffect(() => {
+    if (!animated || !completed) {
+      borderColorValue.setValue(0);
+      return;
+    }
+
+    borderColorValue.setValue(0);
+    const animation = Animated.timing(borderColorValue, {
+      toValue: 1,
+      duration: 1000,
+      useNativeDriver: false,
     });
-  };
+    animation.start();
 
-  const animatedStyle = useAnimatedStyle(() => {
+    return () => {
+      animation.stop();
+    };
+  }, [animated, completed, borderColorValue]);
+
+  const animatedStyle = () => {
     const backgroundColor = completed
-      ? interpolateColor(
-          borderColorValue.value,
-          [0, 1],
-          [startColor || 'gray', completedColor]
-        )
+      ? borderColorValue.interpolate({
+          inputRange: [0, 1],
+          outputRange: [startColor || 'gray', completedColor],
+        })
       : startColor;
 
     return {
       borderColor: completed ? backgroundColor : dividerColor,
       backgroundColor,
     };
-  }, [completed, isActive]);
-
-  useImperativeHandle(ref, () => ({
-    animateColor,
-  }));
+  };
 
   const headerItemSize = width * 0.095;
-  let sizeOptions: SizeOptions = {
+  const sizeOptions: SizeOptions = {
     width: headerItemSize,
     height: headerItemSize,
     borderRadius: headerItemSize / 2,
@@ -103,15 +125,14 @@ const StepHeaderItem = (
             stepHeaderItemStyles.headerItem,
             containerStyle,
             animated
-              ? animatedStyle
+              ? animatedStyle()
               : { backgroundColor: completed ? completedColor : startColor },
             {
               opacity: completed ? 0.6 : 1,
               borderColor: isActive
-                ? circleOptions.borderColor?.activeColor
-                : circleOptions.borderColor?.inactiveColor,
-              borderWidth: circleOptions.borderColor ? 3 : 0,
-
+                ? resolvedCircleOptions.borderColor?.activeColor
+                : resolvedCircleOptions.borderColor?.inactiveColor,
+              borderWidth: resolvedCircleOptions.borderColor ? 3 : 0,
               ...sizeOptions,
             },
           ]}
@@ -122,9 +143,8 @@ const StepHeaderItem = (
               stepHeaderItemStyles.headerItemNumber,
               {
                 color: isActive
-                  ? circleOptions.textColor?.activeColor
-                  : circleOptions.textColor?.inactiveColor,
-
+                  ? resolvedCircleOptions.textColor?.activeColor
+                  : resolvedCircleOptions.textColor?.inactiveColor,
                 fontSize: headerItemSize * 0.45,
               },
             ]}
@@ -138,10 +158,10 @@ const StepHeaderItem = (
           style={[
             style.divider,
             animated
-              ? animatedStyle
+              ? animatedStyle()
               : { borderColor: completed ? completedColor : dividerColor },
             {
-              width: dividerSize,
+              width: resolvedDividerSize,
               maxWidth: dividerMaximumWidth,
               marginHorizontal: attachedDivider ? 0 : '2%',
             },
@@ -162,4 +182,4 @@ const stepHeaderItemStyles = StyleSheet.create({
   },
 });
 
-export default forwardRef(StepHeaderItem);
+export default StepHeaderItem;

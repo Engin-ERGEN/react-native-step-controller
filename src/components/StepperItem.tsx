@@ -1,7 +1,5 @@
-import { Dimensions, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { StepperItemProps } from '../interfaces/StepperItem.interface';
-
-const { width } = Dimensions.get('window');
 
 /**
  * Stepper Item
@@ -14,13 +12,15 @@ export default ({
   contentContainerStyle = null,
   completed = false,
 }: StepperItemProps) => {
+  const { width } = useWindowDimensions();
+
   return (
     <>
       {title ? (
         <Text
           style={[
             stepperItemStyles.headerItemText,
-            { color: completed ? 'green' : 'black' },
+            { fontSize: width * 0.08, color: completed ? 'green' : 'black' },
           ]}
         >
           {title}
@@ -38,7 +38,6 @@ const stepperItemStyles = StyleSheet.create({
     marginBottom: '2%',
   },
   headerItemText: {
-    fontSize: width * 0.08,
     textAlign: 'center',
     marginTop: '2%',
     fontWeight: '500',

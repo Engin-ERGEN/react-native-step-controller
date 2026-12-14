@@ -3,23 +3,22 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Dimensions,
   TouchableOpacity,
+  useWindowDimensions,
 } from 'react-native';
 import React, {
   forwardRef,
+  isValidElement,
   useCallback,
   useEffect,
   useImperativeHandle,
-  useRef,
   useState,
 } from 'react';
 import type { StepperProps } from './interfaces/Stepper.interface';
+import type { StepperRef } from './interfaces/StepperRef.interface';
 import styles from './utils/style';
 import Layout from './components/Layout';
 import StepHeaderItem from './components/StepHeaderItem';
-
-const { width } = Dimensions.get('window');
 
 const Stepper = (
   {
@@ -29,7 +28,7 @@ const Stepper = (
     containerStyle = null,
     nextButtonDisabled = false,
     backButtonDisabled = false,
-    activeStep = 1,
+    activeStep,
     onActiveStepChange = null,
     LastStepFooterComponent = null,
     canClickStepNumber = false,
@@ -50,86 +49,48 @@ const Stepper = (
     dividerSize,
     attachedDivider,
 
-    circleOptions = {
-      backgroundColor: {
-        activeColor: '#42B9FF',
-        inactiveColor: 'gray',
-      },
-      textColor: {
-        activeColor: 'white',
-        inactiveColor: 'lightgray',
-      },
-    },
+    circleOptions,
     transformActiveCircle = false,
     animated = false,
     completedColor,
   }: StepperProps,
-  ref?: React.Ref<any>
+  ref: React.ForwardedRef<StepperRef>
 ) => {
-  const [step, setStep] = useState(1);
-  const [items, setItems] = useState<any>([]);
-  const references = useRef<any>([]);
+  const { width } = useWindowDimensions();
+  const [step, setStep] = useState(() =>
+    activeStep != null && activeStep >= 1 ? activeStep : 1
+  );
+  const [items, setItems] = useState<React.ReactElement[]>([]);
 
   const goToStep = useCallback(
     (stepNumber: number) => {
-      if (stepNumber > items.length || stepNumber < 0) return;
+      if (stepNumber < 1 || stepNumber > items.length) return;
       setStep(stepNumber);
     },
     [items.length]
   );
 
   useEffect(() => {
-    if (onActiveStepChange) {
-      onActiveStepChange(step);
-    }
-
-    if (references.current[step - 1])
-      references.current[step - 1].animated = false;
-
-    if (
-      animated &&
-      step - 2 >= 0 &&
-      references.current[step - 2] &&
-      references.current[step - 2]?.animateColor
-    ) {
-      const previousStep = references.current[step - 2];
-
-      if (previousStep.animated) return;
-
-      previousStep.animated = true;
-      previousStep?.animateColor();
-    }
-  }, [step, onActiveStepChange, animated]);
+    onActiveStepChange?.(step);
+  }, [step, onActiveStepChange]);
 
   useEffect(() => {
-    const length = items.length;
-    if (activeStep && length > 0) {
-      if (activeStep > length)
-        throw new Error('Your step number is out of the array.');
-      else {
-        goToStep(activeStep);
-      }
-    }
-  }, [activeStep, items.length, goToStep]);
+    if (activeStep == null || items.length === 0) return;
+    if (activeStep < 1 || activeStep > items.length) return;
+    setStep(activeStep);
+  }, [activeStep, items.length]);
 
   useEffect(() => {
-    if (children) {
-      let temporaryItems = [];
-      if (Array.isArray(children) && children.length > 0) {
-        temporaryItems = children;
-      } else {
-        temporaryItems.push(children);
-      }
-
-      setItems(temporaryItems.filter((item) => !!item));
-    }
+    setItems(
+      React.Children.toArray(children).filter(
+        (child): child is React.ReactElement => isValidElement(child)
+      )
+    );
   }, [children]);
 
-  const numerationWidth = items.length * width * 0.15;
+  useImperativeHandle(ref, () => ({ goToStep }), [goToStep]);
 
-  useImperativeHandle(ref, () => ({
-    goToStep,
-  }));
+  const numerationWidth = items.length * width * 0.15;
 
   return (
     <View style={[containerStyle, stepperStyles.container]}>
@@ -154,30 +115,19 @@ const Stepper = (
             showsHorizontalScrollIndicator={false}
           >
             <View style={[styles.horizontalStack, stepperStyles.header]}>
-              {items.map((item: any, index: number) => {
-                let completed = false;
-                if (
-                  item.props['completed'] &&
-                  typeof item.props['completed'] === 'boolean'
-                ) {
-                  completed = item.props['completed'];
-                }
-
-                completed = completed || index + 1 < step;
+              {items.map((item, index) => {
+                const completedProp = item.props.completed;
+                const completed =
+                  (typeof completedProp === 'boolean' && completedProp) ||
+                  index + 1 < step;
 
                 return (
                   <StepHeaderItem
-                    ref={(ref) => {
-                      if (animated) {
-                        const reference = references.current[index];
-                        if (!reference) references.current[index] = ref;
-                      }
-                    }}
                     isActive={index + 1 === step}
                     key={`STEP_HEADER_ITEM_${index}`}
                     number={index + 1}
                     isLast={index === items.length - 1}
-                    changeActiveStep={canClickStepNumber ? setStep : null}
+                    changeActiveStep={canClickStepNumber ? goToStep : null}
                     containerStyle={circleItemStyle}
                     dividerColor={completed ? 'lightgreen' : dividerColor}
                     attachedDivider={attachedDivider}
@@ -195,17 +145,7 @@ const Stepper = (
           </ScrollView>
         ) : null}
       </View>
-      {items.length > 0 ? (
-        <Layout>
-          {items.map((item: React.ReactNode, index: number) => {
-            if (step === index + 1) {
-              return item;
-            }
-
-            return false;
-          })}
-        </Layout>
-      ) : null}
+      {items.length > 0 ? <Layout>{items[step - 1] ?? null}</Layout> : null}
       {typeof footer === 'boolean' && footer ? (
         <View
           style={[
@@ -234,7 +174,11 @@ const Stepper = (
               onPress={() => goToStep(step - 1)}
             >
               <Text
-                style={[stepperStyles.buttonTitle, previousButtonTextStyle]}
+                style={[
+                  stepperStyles.buttonTitle,
+                  { fontSize: width * 0.04 },
+                  previousButtonTextStyle,
+                ]}
               >
                 {previousButtonTitle}
               </Text>
@@ -252,7 +196,13 @@ const Stepper = (
                 disabled={step === items.length || nextButtonDisabled}
                 onPress={() => goToStep(step + 1)}
               >
-                <Text style={[stepperStyles.buttonTitle, nextButtonTextStyle]}>
+                <Text
+                  style={[
+                    stepperStyles.buttonTitle,
+                    { fontSize: width * 0.04 },
+                    nextButtonTextStyle,
+                  ]}
+                >
                   {nextButtonTitle}
                 </Text>
               </TouchableOpacity>
@@ -289,8 +239,7 @@ const stepperStyles = StyleSheet.create({
   buttonTitle: {
     color: 'white',
     fontWeight: 'bold',
-    fontSize: width * 0.04,
   },
 });
 
-export default forwardRef(Stepper);
+export default forwardRef<StepperRef, StepperProps>(Stepper);

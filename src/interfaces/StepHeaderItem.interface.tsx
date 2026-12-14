@@ -25,7 +25,7 @@ export interface StepHeaderItemProps {
   number: number;
   isActive?: boolean;
   isLast?: boolean;
-  changeActiveStep?: Function | null;
+  changeActiveStep?: ((step: number) => void) | null;
   containerStyle?: StyleProp<ViewStyle> | null;
   stepHeaderItemTextStyle?: StyleProp<TextStyle> | null;
   dividerColor?: string;

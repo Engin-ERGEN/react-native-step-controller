@@ -1,18 +1,49 @@
 import { Stepper, StepperItem } from 'react-native-step-controller';
-import { Text } from 'react-native';
+import {
+  Alert,
+  Button,
+  StatusBar,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 export default function App() {
   return (
-    <Stepper>
-      <StepperItem title="First Step">
-        <Text>This is the first step.</Text>
-      </StepperItem>
-      <StepperItem title="Second Step">
-        <Text>This is the second step.</Text>
-      </StepperItem>
-      <StepperItem title="Third Step">
-        <Text>This is the third step.</Text>
-      </StepperItem>
-    </Stepper>
+    <View style={{ flex: 1 }}>
+      <StatusBar />
+      <Stepper
+        animated
+        LastStepFooterComponent={() => {
+          return (
+            <TouchableOpacity>
+              <Button
+                onPress={() =>
+                  Alert.alert('Uyarı', 'Başarılı bir şekilde gönderildi.')
+                }
+                title="Gönder"
+              ></Button>
+            </TouchableOpacity>
+          );
+        }}
+        canClickStepNumber
+        containerStyle={{ backgroundColor: '#F2F2F2', padding: '2%' }}
+        paginationContainerStyle={{
+          borderRadius: 10,
+          backgroundColor: 'white',
+          elevation: 2,
+        }}
+      >
+        <StepperItem>
+          <Text>engin</Text>
+        </StepperItem>
+        <StepperItem>
+          <Text>engin</Text>
+        </StepperItem>
+        <StepperItem>
+          <Text>engin</Text>
+        </StepperItem>
+      </Stepper>
+    </View>
   );
 }

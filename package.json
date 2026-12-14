@@ -1,10 +1,11 @@
 {
   "name": "react-native-step-controller",
-  "version": "1.0.4",
+  "version": "1.0.6",
   "description": "A simple and customizable stepper component for React Native applications.",
   "source": "./src/index.tsx",
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",
+  "types": "./lib/typescript/commonjs/src/index.d.ts",
   "exports": {
     ".": {
       "import": {
@@ -87,8 +88,8 @@
     "@types/react": "^18.2.44"
   },
   "peerDependencies": {
-    "react": ">=16.0.0 <19.0.0",
-    "react-native": ">=0.61.5 <=0.76.7"
+    "react": ">=16.8.0",
+    "react-native": ">=0.63.0"
   },
   "workspaces": [
     "example"
@@ -183,8 +184,5 @@
     "languages": "js",
     "type": "library",
     "version": "0.48.0"
-  },
-  "dependencies": {
-    "react-native-reanimated": "^3.16.7"
   }
 }
