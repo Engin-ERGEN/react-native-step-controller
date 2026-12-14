@@ -43,13 +43,17 @@ export default function App() {
 }
 ```
 
+## Step index
+
+`activeStep`, `onActiveStepChange`, and `goToStep` are 0-based. The first step is `0`. Circle labels still show 1, 2, 3. This changed from the 1-based indexes used in 1.1.0.
+
 ## Stepper Props
 
 | Prop                           | Type                                 | Description                                                                                                                      | Optional |
 | ------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | `children`                     | `React.ReactNode, React.ReactNode[]` | StepperItem as an array or a single component.                                                                                   | No       |
-| `footer`                       | `boolean, React.ReactNode`           | Used to determine footer visibility.                                                                                             | Yes      |
-| `activeStep`                   | `number`                             | The index of the current step (starting from 1)                                                                                  | Yes      |
+| `footer`                       | `boolean, React.ReactNode`           | Built-in buttons, a hidden footer, or a full custom footer. See [Footer](#footer).                                              | Yes      |
+| `activeStep`                   | `number`                             | Index of the current step, starting from 0.                                                                                     | Yes      |
 | `pagination`                   | `boolean`                            | Visibility of top pagination.                                                                                                    | Yes      |
 | `containerStyle`               | `any`                                | Style of main container of Stepper.                                                                                              | Yes      |
 | `paginationContainerStyle`     | `any`                                | Style of pagination header container of Stepper.                                                                                 | Yes      |
@@ -64,7 +68,7 @@ export default function App() {
 | `nextButtonDisabled`           | `boolean`                            | Disable the next button.                                                                                                         | Yes      |
 | `backButtonDisabled`           | `boolean`                            | Disable the previous button.                                                                                                     | Yes      |
 | `onActiveStepChange`           | `Function`                           | This function will trigger on active step changed.                                                                               | Yes      |
-| `LastStepFooterComponent`      | `React.ReactNode`                    | Last step footer component. This will automatically applies in the footer. However, in the future it will perhaps be deprecated. | Yes      |
+| `LastStepFooterComponent`      | `React.ComponentType, React.ReactNode` | Replaces the Next button on the last step. Previous stays. Pass a component or a node.                                        | Yes      |
 | `canClickStepNumber`           | `boolean`                            | Normally, user can't click step number as default. But, you can make it clickable.                                               | Yes      |
 | `previousButtonTitle`          | `string`                             | Previous button's title.                                                                                                         | Yes      |
 | `nextButtonTitle`              | `string`                             | Next button's title.                                                                                                             | Yes      |
@@ -74,6 +78,25 @@ export default function App() {
 | `transformActiveCircle`        | `boolean`                            | Transforms the active circle.                                                                                                    | Yes      |
 | `animated`                     | `boolean`                            | Completed step's circle will be animated color.                                                                                  | Yes      |
 | `completedColor`               | `string`                             | Completed color of circles.                                                                                                      | Yes      |
+
+## Footer
+
+- `footer={true}` (default): Previous and Next buttons.
+- `footer={false}`: no footer bar. Change steps with `activeStep` or `ref.goToStep`.
+- `footer={<View>...</View>}`: the node replaces the whole footer. Built-in buttons are not rendered.
+- On the last step, with the built-in footer, Next is removed and `LastStepFooterComponent` is rendered in its place. Previous stays.
+
+```tsx
+<Stepper
+  LastStepFooterComponent={() => (
+    <Button title="Submit" onPress={submit} />
+  )}
+>
+  {/* steps */}
+</Stepper>
+```
+
+A node works the same way: `LastStepFooterComponent={<Button title="Submit" onPress={submit} />}`.
 
 ### CircleColorProps
 
@@ -92,12 +115,14 @@ export default function App() {
 
 ## Stepper Item Props
 
-| Prop                    | Type              | Description                                    | Optional |
-| ----------------------- | ----------------- | ---------------------------------------------- | -------- |
-| `children`              | `React.ReactNode` | Component that will be inside the StepperItem. | No       |
-| `title`                 | `string`          | Every stepper item has a title.                | Yes      |
-| `contentContainerStyle` | `any`             | Container style of the stepper item.           | Yes      |
-| `completed`             | `any`             | Is completed step?                             | Yes      |
+| Prop                    | Type                                                     | Description                                                                                                      | Optional |
+| ----------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------- |
+| `children`              | `React.ReactNode`                                        | Component that will be inside the StepperItem.                                                                  | No       |
+| `title`                 | `string`                                                 | Every stepper item has a title.                                                                                 | Yes      |
+| `titleStyle`            | `StyleProp<TextStyle>`                                   | Style of the step title. Overrides the default title style.                                                     | Yes      |
+| `contentContainerStyle` | `any`                                                    | Container style of the stepper item.                                                                            | Yes      |
+| `completed`             | `boolean`                                                | Marks the step completed.                                                                                       | Yes      |
+| `onBeforeNext`          | `() => boolean \| void \| Promise<boolean \| void>`      | Runs before leaving this step forward. Return `false` to stay. Skipped when moving backward, and not used by the last step's submit button. | Yes      |
 
 ## Ref Usage
 
@@ -105,7 +130,7 @@ If you assign a `ref` to the `Stepper` component, you can access the following m
 
 | Method       | Parameters             | Description                 |
 | ------------ | ---------------------- | --------------------------- |
-| `goToStep()` | (stepNumber: `number`) | It goes to a specific step. |
+| `goToStep()` | (stepNumber: `number`) | Goes to a step by its 0-based index. Returns a promise. Moving forward runs the current step's `onBeforeNext`. |
 
 ### Example Usage with Ref
 
@@ -114,7 +139,7 @@ import React, { useRef } from 'react';
 import { View, Button } from 'react-native';
 import { Stepper, StepperItem } from 'react-native-step-controller';
 
-export default App = () => {
+export default function App() {
   const stepperRef = useRef(null);
 
   return (
@@ -131,12 +156,12 @@ export default App = () => {
         </StepperItem>
       </Stepper>
       <Button
-        title="Go To Step"
-        onPress={() => stepperRef.current?.goToStep(1)}
+        title="Go To First Step"
+        onPress={() => stepperRef.current?.goToStep(0)}
       />
     </View>
   );
-};
+}
 ```
 
 ## Customization

@@ -20,7 +20,7 @@ export interface StepperProps {
   backButtonDisabled?: boolean;
   activeStep?: number;
   onActiveStepChange?: ((step: number) => void) | null;
-  LastStepFooterComponent?: React.ComponentType | null;
+  LastStepFooterComponent?: React.ComponentType | React.ReactNode | null;
   canClickStepNumber?: boolean;
 
   dividerColor?: string;

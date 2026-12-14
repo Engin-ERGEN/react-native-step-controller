@@ -8,6 +8,7 @@ import type { StepperItemProps } from '../interfaces/StepperItem.interface';
  */
 export default ({
   title,
+  titleStyle = null,
   children,
   contentContainerStyle = null,
   completed = false,
@@ -21,6 +22,7 @@ export default ({
           style={[
             stepperItemStyles.headerItemText,
             { fontSize: width * 0.08, color: completed ? 'green' : 'black' },
+            titleStyle,
           ]}
         >
           {title}
