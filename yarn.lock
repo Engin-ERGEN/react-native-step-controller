@@ -1903,6 +1903,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@expo-google-fonts/outfit@npm:^0.4.3":
+  version: 0.4.3
+  resolution: "@expo-google-fonts/outfit@npm:0.4.3"
+  checksum: 74b7889b06d2ddedce3444a54673727c5037b6dadc6d276b06c0bba45eed1e58d1d000ad5921b47b4527bf1faa2a53721dde72b4e827c4cf769ccc5c8207cda6
+  languageName: node
+  linkType: hard
+
 "@expo/bunyan@npm:^4.0.0":
   version: 4.0.1
   resolution: "@expo/bunyan@npm:4.0.1"
@@ -6778,6 +6785,18 @@ __metadata:
     expo: "*"
     react: "*"
   checksum: 43d46ddcd66cab21dd68c33dd45be21f9bd5092a7e8afe4becb6b4d6b6f3adb7d18c46ee4034526529ffcaa71070060c41377a1e88ba7d28a9587962d03e10b2
+  languageName: node
+  linkType: hard
+
+"expo-font@npm:~13.0.4":
+  version: 13.0.4
+  resolution: "expo-font@npm:13.0.4"
+  dependencies:
+    fontfaceobserver: ^2.1.0
+  peerDependencies:
+    expo: "*"
+    react: "*"
+  checksum: 36fa98d333c97a9a309f0ffa45827616167162caaaca6873f04d6e3d658c669da9e894fadd582b9bcc569f3b5b2043553ca204e4333d7496ad2e5843f0373b09
   languageName: node
   linkType: hard
 
@@ -11899,8 +11918,10 @@ __metadata:
   resolution: "react-native-step-controller-example@workspace:example"
   dependencies:
     "@babel/core": ^7.20.0
+    "@expo-google-fonts/outfit": ^0.4.3
     "@expo/metro-runtime": ~4.0.1
     expo: ~52.0.31
+    expo-font: ~13.0.4
     expo-status-bar: ~2.0.1
     react: 18.3.1
     react-dom: 18.3.1

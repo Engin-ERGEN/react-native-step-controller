@@ -18,6 +18,13 @@ or
 yarn add react-native-step-controller
 ```
 
+## Requirements
+
+| Package | Minimum version |
+| ------- | --------------- |
+| React | 16.8.0 |
+| React Native | 0.63.0 |
+
 ## Usage
 
 Import the `Stepper` and `StepperItem` components into your project:
@@ -69,7 +76,10 @@ export default function App() {
 | `backButtonDisabled`           | `boolean`                            | Disable the previous button.                                                                                                     | Yes      |
 | `onActiveStepChange`           | `Function`                           | This function will trigger on active step changed.                                                                               | Yes      |
 | `LastStepFooterComponent`      | `React.ComponentType, React.ReactNode` | Replaces the Next button on the last step. Previous stays. Pass a component or a node.                                        | Yes      |
-| `canClickStepNumber`           | `boolean`                            | Normally, user can't click step number as default. But, you can make it clickable.                                               | Yes      |
+| `stepNavigation`               | `none, previous, visited, completed, any` | Which circles can be opened. `none` is the default. `previous` is earlier steps, `visited` is the furthest step reached, `completed` is steps marked completed, `any` is every circle. | Yes      |
+| `showStepLabel`                | `boolean`                            | Shows `label`, or `title` when `label` is omitted, under each circle. Default is `false`.                                        | Yes      |
+| `stepLabelStyle`               | `StyleProp<TextStyle>`               | Style of the label under each circle.                                                                                            | Yes      |
+| `errorColor`                   | `string`                             | Circle color for a step with `error`. Default is `#D32F2F`.                                                                      | Yes      |
 | `previousButtonTitle`          | `string`                             | Previous button's title.                                                                                                         | Yes      |
 | `nextButtonTitle`              | `string`                             | Next button's title.                                                                                                             | Yes      |
 | `dividerColor`                 | `string`                             | Divider color of circles.                                                                                                        | Yes      |
@@ -118,10 +128,12 @@ A node works the same way: `LastStepFooterComponent={<Button title="Submit" onPr
 | Prop                    | Type                                                     | Description                                                                                                      | Optional |
 | ----------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------- |
 | `children`              | `React.ReactNode`                                        | Component that will be inside the StepperItem.                                                                  | No       |
-| `title`                 | `string`                                                 | Every stepper item has a title.                                                                                 | Yes      |
+| `title`                 | `string`                                                 | Title shown in the step body. Used under the circle when `label` is omitted.                                   | Yes      |
+| `label`                 | `string`                                                 | Short caption under the circle when `showStepLabel` is set.                                                    | Yes      |
 | `titleStyle`            | `StyleProp<TextStyle>`                                   | Style of the step title. Overrides the default title style.                                                     | Yes      |
 | `contentContainerStyle` | `any`                                                    | Container style of the stepper item.                                                                            | Yes      |
-| `completed`             | `boolean`                                                | Marks the step completed.                                                                                       | Yes      |
+| `completed`             | `boolean`                                                | Marks the step completed. The circle turns green and shows a check.                                            | Yes      |
+| `error`                 | `boolean`                                                | Marks the step invalid. The circle turns red and keeps its number, even when `completed` is set.               | Yes      |
 | `onBeforeNext`          | `() => boolean \| void \| Promise<boolean \| void>`      | Runs before leaving this step forward. Return `false` to stay. Skipped when moving backward, and not used by the last step's submit button. | Yes      |
 
 ## Ref Usage
