@@ -2,6 +2,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  View,
   Animated,
   useWindowDimensions,
 } from 'react-native';
@@ -51,6 +52,12 @@ const StepHeaderItem = ({
   transformActiveCircle = false,
   completed = false,
   completedColor = '#05B200',
+  error = false,
+  errorColor = '#D32F2F',
+  faded = false,
+  pressable = false,
+  title,
+  titleStyle = null,
   animated = false,
 }: StepHeaderItemProps) => {
   const { width } = useWindowDimensions();
@@ -65,8 +72,11 @@ const StepHeaderItem = ({
     ? resolvedCircleOptions.backgroundColor?.activeColor
     : resolvedCircleOptions.backgroundColor?.inactiveColor;
 
+  const showCheck = completed && !error;
+  const reachedColor = error ? errorColor : completedColor;
+
   useEffect(() => {
-    if (!animated || !completed) {
+    if (!animated || !showCheck) {
       borderColorValue.setValue(0);
       return;
     }
@@ -82,10 +92,10 @@ const StepHeaderItem = ({
     return () => {
       animation.stop();
     };
-  }, [animated, completed, borderColorValue]);
+  }, [animated, showCheck, borderColorValue]);
 
   const animatedStyle = () => {
-    const backgroundColor = completed
+    const backgroundColor = showCheck
       ? borderColorValue.interpolate({
           inputRange: [0, 1],
           outputRange: [startColor || 'gray', completedColor],
@@ -93,7 +103,7 @@ const StepHeaderItem = ({
       : startColor;
 
     return {
-      borderColor: completed ? backgroundColor : dividerColor,
+      borderColor: showCheck ? backgroundColor : dividerColor,
       backgroundColor,
     };
   };
@@ -111,74 +121,114 @@ const StepHeaderItem = ({
     sizeOptions.borderRadius = sizeOptions.width / 2;
   }
 
+  const circleBackground = error
+    ? errorColor
+    : showCheck
+      ? completedColor
+      : startColor;
+  const markerColor =
+    showCheck || error
+      ? 'white'
+      : isActive
+        ? resolvedCircleOptions.textColor?.activeColor
+        : resolvedCircleOptions.textColor?.inactiveColor;
+
   return (
     <>
-      <Pressable
-        onPress={() => {
-          if (changeActiveStep) {
+      <View style={stepHeaderItemStyles.column}>
+        <Pressable
+          disabled={!pressable}
+          onPress={() => {
+            if (!pressable || !changeActiveStep) return;
             changeActiveStep(number);
-          }
-        }}
-      >
-        <Animated.View
-          style={[
-            stepHeaderItemStyles.headerItem,
-            containerStyle,
-            animated
-              ? animatedStyle()
-              : { backgroundColor: completed ? completedColor : startColor },
-            {
-              opacity: completed ? 0.6 : 1,
-              borderColor: isActive
-                ? resolvedCircleOptions.borderColor?.activeColor
-                : resolvedCircleOptions.borderColor?.inactiveColor,
-              borderWidth: resolvedCircleOptions.borderColor ? 3 : 0,
-              ...sizeOptions,
-            },
-          ]}
+          }}
         >
-          <Text
+          <Animated.View
             style={[
-              stepHeaderItemTextStyle,
-              stepHeaderItemStyles.headerItemNumber,
+              stepHeaderItemStyles.headerItem,
+              containerStyle,
+              animated && showCheck
+                ? animatedStyle()
+                : { backgroundColor: circleBackground },
               {
-                color: isActive
-                  ? resolvedCircleOptions.textColor?.activeColor
-                  : resolvedCircleOptions.textColor?.inactiveColor,
-                fontSize: headerItemSize * 0.45,
+                opacity: faded ? 0.45 : 1,
+                borderColor: isActive
+                  ? resolvedCircleOptions.borderColor?.activeColor
+                  : resolvedCircleOptions.borderColor?.inactiveColor,
+                borderWidth: resolvedCircleOptions.borderColor ? 3 : 0,
+                ...sizeOptions,
               },
             ]}
           >
-            {number}
+            <Text
+              style={[
+                stepHeaderItemTextStyle,
+                stepHeaderItemStyles.headerItemNumber,
+                {
+                  color: markerColor,
+                  fontSize: headerItemSize * 0.45,
+                },
+              ]}
+            >
+              {showCheck ? '✓' : number}
+            </Text>
+          </Animated.View>
+        </Pressable>
+        {title ? (
+          <Text
+            numberOfLines={2}
+            style={[
+              stepHeaderItemStyles.label,
+              { width: headerItemSize * 2.4 },
+              titleStyle,
+            ]}
+          >
+            {title}
           </Text>
-        </Animated.View>
-      </Pressable>
+        ) : null}
+      </View>
       {!isLast ? (
-        <Animated.View
-          style={[
-            style.divider,
-            animated
-              ? animatedStyle()
-              : { borderColor: completed ? completedColor : dividerColor },
-            {
-              width: resolvedDividerSize,
-              maxWidth: dividerMaximumWidth,
-              marginHorizontal: attachedDivider ? 0 : '2%',
-            },
-          ]}
-        />
+        <View
+          style={[stepHeaderItemStyles.dividerSlot, { height: headerItemSize }]}
+        >
+          <Animated.View
+            style={[
+              style.divider,
+              animated && showCheck
+                ? animatedStyle()
+                : {
+                    borderColor: showCheck ? reachedColor : dividerColor,
+                  },
+              {
+                width: resolvedDividerSize,
+                maxWidth: dividerMaximumWidth,
+                marginHorizontal: attachedDivider ? 0 : '2%',
+              },
+            ]}
+          />
+        </View>
       ) : null}
     </>
   );
 };
 
 const stepHeaderItemStyles = StyleSheet.create({
+  column: {
+    alignItems: 'center',
+  },
   headerItem: {
     justifyContent: 'center',
   },
   headerItemNumber: {
     textAlign: 'center',
     fontWeight: '500',
+  },
+  label: {
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  dividerSlot: {
+    justifyContent: 'center',
   },
 });
 

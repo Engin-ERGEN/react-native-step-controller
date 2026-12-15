@@ -7,5 +7,6 @@ export interface StepperItemProps {
   children: React.ReactNode;
   contentContainerStyle?: StyleProp<ViewStyle> | null;
   completed?: boolean;
+  error?: boolean;
   onBeforeNext?: () => boolean | void | Promise<boolean | void>;
 }

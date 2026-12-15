@@ -15,7 +15,10 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import type { StepperProps } from './interfaces/Stepper.interface';
+import type {
+  StepNavigation,
+  StepperProps,
+} from './interfaces/Stepper.interface';
 import type { StepperItemProps } from './interfaces/StepperItem.interface';
 import type { StepperRef } from './interfaces/StepperRef.interface';
 import styles from './utils/style';
@@ -52,7 +55,8 @@ const Stepper = (
     activeStep,
     onActiveStepChange = null,
     LastStepFooterComponent = null,
-    canClickStepNumber = false,
+    stepNavigation,
+    errorColor,
     paginationContainerStyle = null,
     footerContainerStyle = null,
     circleItemStyle = null,
@@ -81,6 +85,7 @@ const Stepper = (
   const [step, setStep] = useState(() =>
     activeStep != null && activeStep >= 0 ? activeStep : 0
   );
+  const [maxReached, setMaxReached] = useState(step);
   const [items, setItems] = useState<React.ReactElement<StepperItemProps>[]>(
     []
   );
@@ -126,6 +131,10 @@ const Stepper = (
   }, [step, onActiveStepChange]);
 
   useEffect(() => {
+    setMaxReached((current) => Math.max(current, step));
+  }, [step]);
+
+  useEffect(() => {
     if (items.length === 0) return;
 
     const activeStepIsValid =
@@ -155,6 +164,18 @@ const Stepper = (
   const numerationWidth = items.length * width * 0.15;
 
   const isLastStep = items.length > 0 && step === items.length - 1;
+  const navigationMode: StepNavigation = stepNavigation ?? 'none';
+  const furthest = Math.max(maxReached, step);
+
+  const canNavigateTo = (index: number) => {
+    if (navigationMode === 'any') return true;
+    if (navigationMode === 'previous') return index < step;
+    if (navigationMode === 'visited') return index <= furthest;
+    if (navigationMode === 'completed') {
+      return items[index]?.props.completed === true;
+    }
+    return false;
+  };
 
   return (
     <View style={[containerStyle, stepperStyles.container]}>
@@ -180,10 +201,9 @@ const Stepper = (
           >
             <View style={[styles.horizontalStack, stepperStyles.header]}>
               {items.map((item, index) => {
-                const completedProp = item.props.completed;
-                const completed =
-                  (typeof completedProp === 'boolean' && completedProp) ||
-                  index < step;
+                const completed = item.props.completed === true;
+                const error = item.props.error === true;
+                const title = item.props.title;
 
                 return (
                   <StepHeaderItem
@@ -191,21 +211,23 @@ const Stepper = (
                     key={`STEP_HEADER_ITEM_${index}`}
                     number={index + 1}
                     isLast={index === items.length - 1}
-                    changeActiveStep={
-                      canClickStepNumber
-                        ? (displayNumber: number) => {
-                            goToStep(displayNumber - 1);
-                          }
-                        : null
-                    }
+                    changeActiveStep={(displayNumber: number) => {
+                      goToStep(displayNumber - 1);
+                    }}
+                    pressable={canNavigateTo(index)}
                     containerStyle={circleItemStyle}
-                    dividerColor={completed ? 'lightgreen' : dividerColor}
+                    dividerColor={dividerColor}
                     attachedDivider={attachedDivider}
                     dividerSize={dividerSize}
                     stepHeaderItemTextStyle={circleItemTextStyle}
                     circleOptions={circleOptions}
                     transformActiveCircle={transformActiveCircle}
                     completed={completed}
+                    error={error}
+                    errorColor={errorColor}
+                    faded={index > furthest && !completed && !error}
+                    title={title}
+                    titleStyle={item.props.titleStyle}
                     animated={animated}
                     completedColor={completedColor}
                   />

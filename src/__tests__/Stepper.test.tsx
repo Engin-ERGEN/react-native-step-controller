@@ -189,20 +189,6 @@ describe('Stepper', () => {
     );
   });
 
-  it('colors the title of a completed step', () => {
-    const screen = render(
-      <Stepper>
-        <StepperItem title="Done" completed>
-          <Text>Done body</Text>
-        </StepperItem>
-      </Stepper>
-    );
-
-    expect(screen.getByText('Done').props.style).toEqual(
-      expect.arrayContaining([expect.objectContaining({ color: 'green' })])
-    );
-  });
-
   it('stays on the step when onBeforeNext returns false', async () => {
     const onBeforeFirst = jest.fn(async () => false);
     const screen = renderStepper({ onBeforeFirst });
@@ -266,10 +252,105 @@ describe('Stepper', () => {
     expect(screen.getByText('Third body')).toBeTruthy();
   });
 
+  it('does not open a later circle in previous mode', () => {
+    const screen = renderStepper({ stepNavigation: 'previous' });
+
+    fireEvent.press(screen.getByText('Next'));
+    fireEvent.press(screen.getByText('3'));
+
+    expect(screen.getByText('Second body')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('1'));
+
+    expect(screen.getByText('First body')).toBeTruthy();
+  });
+
+  it('lets a visited circle be opened again after going back', () => {
+    const screen = renderStepper({ stepNavigation: 'visited' });
+
+    fireEvent.press(screen.getByText('Next'));
+    fireEvent.press(screen.getByText('Previous'));
+    fireEvent.press(screen.getByText('3'));
+
+    expect(screen.getByText('First body')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('2'));
+
+    expect(screen.getByText('Second body')).toBeTruthy();
+  });
+
+  it('opens only circles marked completed', () => {
+    const screen = render(
+      <Stepper stepNavigation="completed">
+        <StepperItem title="First">
+          <Text>First body</Text>
+        </StepperItem>
+        <StepperItem title="Second" completed>
+          <Text>Second body</Text>
+        </StepperItem>
+        <StepperItem title="Third">
+          <Text>Third body</Text>
+        </StepperItem>
+      </Stepper>
+    );
+
+    fireEvent.press(screen.getByText('3'));
+    expect(screen.getByText('First body')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('✓'));
+    expect(screen.getByText('Second body')).toBeTruthy();
+  });
+
+  it('keeps the number when a completed step has an error', () => {
+    const screen = render(
+      <Stepper>
+        <StepperItem title="Done" completed error>
+          <Text>Done body</Text>
+        </StepperItem>
+      </Stepper>
+    );
+
+    expect(screen.queryByText('✓')).toBeNull();
+    expect(screen.getByText('1')).toBeTruthy();
+    expect(screen.getByText('1').parent?.parent?.props.style).toEqual(
+      expect.objectContaining({ backgroundColor: '#D32F2F' })
+    );
+  });
+
+  it('shows the title under the circle', () => {
+    const screen = render(
+      <Stepper>
+        <StepperItem title="Pay" titleStyle={{ color: 'navy' }}>
+          <Text>Address body</Text>
+        </StepperItem>
+      </Stepper>
+    );
+
+    const caption = screen.getByText('Pay');
+    expect(screen.getByText('Address body')).toBeTruthy();
+    expect(screen.queryByText('Address')).toBeNull();
+    expect(caption.props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ color: 'navy' })])
+    );
+  });
+
+  it('replaces the circle number with a check when the step is completed', () => {
+    const screen = render(
+      <Stepper>
+        <StepperItem title="Done" completed>
+          <Text>Done body</Text>
+        </StepperItem>
+      </Stepper>
+    );
+
+    expect(screen.getByText('✓')).toBeTruthy();
+    expect(screen.queryByText('1')).toBeNull();
+  });
+
   it('blocks a later circle tap when onBeforeNext returns false', async () => {
     const onBeforeFirst = jest.fn(() => false);
     const screen = renderStepper({
-      canClickStepNumber: true,
+      stepNavigation: 'any',
       onBeforeFirst,
     });
 

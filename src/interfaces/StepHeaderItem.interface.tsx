@@ -35,5 +35,11 @@ export interface StepHeaderItemProps {
   transformActiveCircle?: boolean;
   completed?: boolean;
   completedColor?: string;
+  error?: boolean;
+  errorColor?: string;
+  faded?: boolean;
+  pressable?: boolean;
+  title?: string;
+  titleStyle?: StyleProp<TextStyle> | null;
   animated?: boolean;
 }

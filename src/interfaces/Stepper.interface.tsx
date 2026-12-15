@@ -2,6 +2,13 @@ import React from 'react';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import type { CircleOptionsProps } from './StepHeaderItem.interface';
 
+export type StepNavigation =
+  | 'none'
+  | 'previous'
+  | 'visited'
+  | 'completed'
+  | 'any';
+
 export interface StepperProps {
   children: React.ReactNode | React.ReactNode[];
   footer?: boolean | React.ReactNode;
@@ -21,7 +28,8 @@ export interface StepperProps {
   activeStep?: number;
   onActiveStepChange?: ((step: number) => void) | null;
   LastStepFooterComponent?: React.ComponentType | React.ReactNode | null;
-  canClickStepNumber?: boolean;
+  stepNavigation?: StepNavigation;
+  errorColor?: string;
 
   dividerColor?: string;
   dividerSize?: number;

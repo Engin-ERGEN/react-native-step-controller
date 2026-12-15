@@ -18,7 +18,7 @@ export default function App() {
     <View style={styles.screen}>
       <StatusBar />
       <Stepper
-        showStepLabel
+        attachedDivider={false}
         containerStyle={styles.container}
         paginationContainerStyle={styles.pagination}
         LastStepFooterComponent={
@@ -28,7 +28,7 @@ export default function App() {
           />
         }
       >
-        <StepperItem title="Account" label="Account">
+        <StepperItem completed>
           <Text>Enter your name to continue.</Text>
           <TextInput
             value={name}
@@ -37,7 +37,7 @@ export default function App() {
             style={styles.input}
           />
         </StepperItem>
-        <StepperItem title="Contact" label="Contact">
+        <StepperItem title="Contact">
           <Text>How can we reach you?</Text>
           <TextInput
             value={email}
@@ -48,7 +48,7 @@ export default function App() {
             style={styles.input}
           />
         </StepperItem>
-        <StepperItem title="Review" label="Review">
+        <StepperItem title="Review">
           <Text>Name: {name || '—'}</Text>
           <Text>Email: {email || '—'}</Text>
         </StepperItem>
